@@ -3,3 +3,11 @@ package-lock.json
 bin
 obj
 dist
+build
+output
+.terraform
+.trunk
+*.tf
+*.tfvars
+*.hcl
+.handoff_pending

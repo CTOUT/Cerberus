@@ -1,7 +1,7 @@
 {
   "scripts": {
-    "spellcheck": "cspell \"**/*.md\" \"**/*.ps1\" \"**/*.sh\" \"**/*.yml\" \"**/*.json\"",
-    "format": "prettier --write \"**/*.{md,json,yml,yaml}\""
+    "spellcheck": "cspell \"**\"",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "cspell": "^10.7.0",

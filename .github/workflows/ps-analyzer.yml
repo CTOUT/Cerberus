@@ -6,34 +6,45 @@ on:
       - "**.ps1"
       - "**.psm1"
       - "**.psd1"
+      - ".github/workflows/ps-analyzer.yml"
   pull_request:
     paths:
       - "**.ps1"
       - "**.psm1"
       - "**.psd1"
+      - ".github/workflows/ps-analyzer.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
     name: PSScriptAnalyzer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $psFiles = Get-ChildItem -Recurse -Include *.ps1, *.psm1, *.psd1 -Exclude node_modules, bin, obj
-          if ($psFiles) {
-            Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          $psFiles = @(git ls-files '*.ps1' '*.psm1' '*.psd1' | ForEach-Object { Get-Item $_ })
+          if ($psFiles.Count -gt 0) {
+            Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Repository PSGallery -Force -Scope CurrentUser
             $results = $psFiles | Invoke-ScriptAnalyzer
+            if ($results) {
+              $results | Format-Table -AutoSize
+            }
             $errors = $results | Where-Object { $_.Severity -eq 'Error' }
             if ($errors) {
-              $errors | Format-Table
               exit 1
             }
           } else {
-            Write-Host "No PowerShell files found to analyze."
+            Write-Host "No PowerShell files found to analyse."
           }

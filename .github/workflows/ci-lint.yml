@@ -26,18 +26,18 @@ jobs:
         with:
           node-version: 24
       - name: Install dev dependencies (if lockfile present)
-        if: hashFiles('package-lock.json') != ''
+        if: hashFiles('package.json') != '' && hashFiles('package-lock.json') != ''
         run: npm ci --no-audit --no-fund --ignore-scripts
       - name: Check formatting
         run: |
-          if [ -f package.json ] && node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts['format:check'] ? 0 : 1)"; then
+          if [ -x node_modules/.bin/prettier ] && [ -f package.json ] && node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts['format:check'] ? 0 : 1)"; then
             npm run format:check
           else
             npx prettier --check "."
           fi
       - name: Run spellcheck
         run: |
-          if [ -f package.json ] && node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts.spellcheck ? 0 : 1)"; then
+          if [ -x node_modules/.bin/cspell ] && [ -f package.json ] && node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts.spellcheck ? 0 : 1)"; then
             npm run spellcheck
           else
             npx cspell "**"

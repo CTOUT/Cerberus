@@ -3,6 +3,7 @@ extends: default
 rules:
   document-start: disable
   line-length: disable
+  quoted-strings: disable
   truthy:
     check-keys: false
   comments:
